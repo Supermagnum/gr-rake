@@ -583,6 +583,64 @@ The test suite covers:
 - Code style and formatting
 - Security best practices
 
+## Fuzzing (libFuzzer)
+
+The project includes libFuzzer harnesses for the GPS parser (NMEA0183 and GPSD JSON). libFuzzer requires Clang.
+
+### Prerequisites
+
+- Clang (libFuzzer is not supported by GCC)
+- CMake 3.16 or later
+
+### Building
+
+```bash
+mkdir build
+cd build
+cmake -DBUILD_FUZZ_TARGETS=ON -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ ..
+make fuzz_gps_parser
+```
+
+### Running
+
+Run the fuzzer from the build directory so crash artifacts stay under build/ and do not litter the repo:
+
+```bash
+cd build
+```
+
+Fuzz without corpus (slower discovery):
+
+```bash
+./fuzz/fuzz_gps_parser
+```
+
+Fuzz with seed corpus (faster coverage growth):
+
+```bash
+./fuzz/fuzz_gps_parser ../fuzz/corpus/
+```
+
+Save crashes to a directory under build/ (recommended; crashes/ is gitignored):
+
+```bash
+./fuzz/fuzz_gps_parser -artifact_prefix=./crashes/ ../fuzz/corpus/
+```
+
+Crash, leak, timeout, and slow-unit artifacts are listed in `.gitignore` and must not be committed.
+
+See [fuzz/FUZZ_RESULTS.md](fuzz/FUZZ_RESULTS.md) for a summary of fuzzing results.
+
+### Sanitizers
+
+The fuzzer is built with AddressSanitizer (ASan) and UndefinedBehaviorSanitizer (UBSan) for memory error and undefined behavior detection.
+
+### Performance Notes
+
+- Target at least 1000 exec/sec for effective fuzzing
+- If exec/sec is below 100, consider reducing input size or simplifying the harness
+- Stability should remain above 95%; lower values indicate non-determinism
+
 ## License
 
 SPDX-License-Identifier: GPL-3.0-or-later

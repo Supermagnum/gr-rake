@@ -124,6 +124,11 @@ add_custom_target(uninstall ${CMAKE_COMMAND} -P
                             ${CMAKE_CURRENT_BINARY_DIR}/cmake_uninstall.cmake)
 
 ########################################################################
+# Fuzzing (libFuzzer)
+########################################################################
+option(BUILD_FUZZ_TARGETS "Build libFuzzer targets" OFF)
+
+########################################################################
 # Add subdirectories
 ########################################################################
 add_subdirectory(include/gnuradio/rake_receiver)
@@ -139,6 +144,11 @@ if(ENABLE_PYTHON)
 else(ENABLE_PYTHON)
     message(STATUS "PYTHON and GRC components are disabled")
 endif(ENABLE_PYTHON)
+
+if(BUILD_FUZZ_TARGETS)
+    message(STATUS "libFuzzer targets enabled")
+    add_subdirectory(fuzz)
+endif(BUILD_FUZZ_TARGETS)
 
 ########################################################################
 # Install cmake search helper for this library

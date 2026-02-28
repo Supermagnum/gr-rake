@@ -42,6 +42,14 @@ docs/doxygen/xml/
 Testing/
 CTestTestfile.cmake
 
+# Fuzzer artifacts (libFuzzer crash/leak/timeout outputs)
+crashes/
+fuzz_crashes/
+crash-*
+leak-*
+timeout-*
+slow-*
+
 # OS
 .DS_Store
 Thumbs.db
