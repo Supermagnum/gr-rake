@@ -20,14 +20,48 @@ endif()
 set(FUZZER_FLAGS "-fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer -g -O2")
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${FUZZER_FLAGS}")
 
-add_executable(fuzz_gps_parser
-    fuzz_gps_parser.cc
-    ${CMAKE_SOURCE_DIR}/lib/gps_parser.cc
-)
+function(add_fuzz_target name src)
+    add_executable(${name}
+        ${src}
+        ${CMAKE_SOURCE_DIR}/lib/gps_parser.cc
+    )
+    target_include_directories(${name}
+        PRIVATE
+            ${CMAKE_SOURCE_DIR}/lib
+    )
+endfunction()
 
-target_include_directories(fuzz_gps_parser
+add_fuzz_target(fuzz_gps_parser fuzz_gps_parser.cc)
+add_fuzz_target(fuzz_nmea fuzz_nmea.cc)
+add_fuzz_target(fuzz_gpsd fuzz_gpsd.cc)
+add_fuzz_target(fuzz_detect fuzz_detect.cc)
+
+# RAKE receiver finger/signal-processing fuzzer (links against built module)
+add_executable(fuzz_rake_fingers fuzz_rake_fingers.cc)
+target_include_directories(fuzz_rake_fingers
     PRIVATE
         ${CMAKE_SOURCE_DIR}/lib
+        ${CMAKE_SOURCE_DIR}/include
+)
+target_link_libraries(fuzz_rake_fingers
+    gnuradio-rake_receiver
+    gnuradio::gnuradio-runtime
 )
 
-# gps_parser.cc uses #ifdef HAVE_CONFIG_H - leave undefined so config.h is not included
+# Adaptive harness: GPS updates + finger reconfig interleaved with work()
+add_executable(fuzz_rake_adaptive fuzz_rake_adaptive.cc)
+target_include_directories(fuzz_rake_adaptive
+    PRIVATE ${CMAKE_SOURCE_DIR}/lib ${CMAKE_SOURCE_DIR}/include)
+target_link_libraries(fuzz_rake_adaptive
+    gnuradio-rake_receiver
+    gnuradio::gnuradio-runtime
+)
+
+# Concurrent variant: work() in one thread, set_* in another (use TSan build for race detection)
+add_executable(fuzz_rake_adaptive_concurrent fuzz_rake_adaptive_concurrent.cc)
+target_include_directories(fuzz_rake_adaptive_concurrent
+    PRIVATE ${CMAKE_SOURCE_DIR}/lib ${CMAKE_SOURCE_DIR}/include)
+target_link_libraries(fuzz_rake_adaptive_concurrent
+    gnuradio-rake_receiver
+    gnuradio::gnuradio-runtime
+)

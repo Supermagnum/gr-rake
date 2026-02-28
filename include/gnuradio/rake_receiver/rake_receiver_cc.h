@@ -13,6 +13,7 @@
 #include <gnuradio/rake_receiver/api.h>
 #include <gnuradio/sync_block.h>
 #include <gnuradio/gr_complex.h>
+#include <functional>
 
 namespace gr {
 namespace rake_receiver {
@@ -275,6 +276,12 @@ public:
      * \brief Stop GPS connection
      */
     virtual void stop_gps() = 0;
+
+    /*!
+     * \brief Test-only: set callback invoked once at midpoint of work() for deterministic concurrency tests.
+     * No-op in base; impl may override to coordinate with barriers.
+     */
+    virtual void set_test_barrier_callback(std::function<void()> cb) { (void)cb; }
 };
 
 } // namespace rake_receiver

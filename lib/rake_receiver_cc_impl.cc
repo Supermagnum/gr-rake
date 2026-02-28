@@ -139,6 +139,9 @@ int rake_receiver_cc_impl::work(int noutput_items,
     gr_complex* out = (gr_complex*)output_items[0];
 
     for (int i = 0; i < noutput_items; i++) {
+        if (d_test_barrier_callback && i == noutput_items / 2) {
+            d_test_barrier_callback();
+        }
         gr_complex combined = gr_complex(0.0f, 0.0f);
 
         for (int finger = 0; finger < d_num_fingers; finger++) {

@@ -15,6 +15,7 @@
 #include "gps_parser.h"
 #include <vector>
 #include <string>
+#include <functional>
 
 namespace gr {
 namespace rake_receiver {
@@ -45,6 +46,9 @@ private:
     std::string d_gpsd_host;
     int d_gpsd_port;
     bool d_gps_running;
+
+    // Optional test hook: invoked once at midpoint of work() when set (for deterministic concurrency tests).
+    std::function<void()> d_test_barrier_callback;
 
     // Helper methods
     void update_adaptive_parameters();
@@ -98,6 +102,8 @@ public:
     int work(int noutput_items,
              gr_vector_const_void_star& input_items,
              gr_vector_void_star& output_items) override;
+
+    void set_test_barrier_callback(std::function<void()> cb) override { d_test_barrier_callback = std::move(cb); }
 };
 
 } // namespace rake_receiver

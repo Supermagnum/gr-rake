@@ -1,0 +1,22 @@
+# Dictionary for NMEA0183 and GPSD JSON fuzzing
+# Use: ./fuzz_gps_parser corpus/ -dict=fuzz/nmea_gpsd.dict
+
+# NMEA0183 sentence prefixes
+"\x24GPRMC,"
+"\x24GNRMC,"
+"\x24GPVTG,"
+"\x24GNVTG,"
+
+# NMEA delimiters and structure
+"*"
+",A,"
+",V,"
+
+# NMEA units
+"N,"
+"K,"
+
+# GPSD JSON structure
+"{\"class\":\"TPV\","
+"\"speed\":"
+"\"class\":"

@@ -54,10 +54,10 @@ message(STATUS "Building for version: ${VERSION} / ${LIBVER}")
 ########################################################################
 include(GrTest)
 
-# If your unit tests require special include paths, add them here
-#include_directories()
+# Concurrency tests need impl header and local helpers
+include_directories(${CMAKE_CURRENT_SOURCE_DIR})
 # List all files that contain Boost.UTF unit tests here
-list(APPEND test_rake_receiver_sources qa_rake_receiver_cc.cc)
+list(APPEND test_rake_receiver_sources qa_rake_receiver_cc.cc qa_concurrency_deterministic.cc qa_rake_multipath.cc)
 # Anything we need to link to for the unit tests go here
 list(APPEND GR_TEST_TARGET_DEPS gnuradio-rake_receiver gnuradio-blocks)
 

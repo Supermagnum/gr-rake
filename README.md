@@ -607,25 +607,37 @@ Run the fuzzer from the build directory so crash artifacts stay under build/ and
 
 ```bash
 cd build
+mkdir -p crashes
 ```
 
-Fuzz without corpus (slower discovery):
+**Unified harness** (all parsers, uses full corpus):
 
 ```bash
-./fuzz/fuzz_gps_parser
+./fuzz/fuzz_gps_parser -artifact_prefix=./crashes/ -dict=../fuzz/nmea_gpsd.dict ../fuzz/corpus/
 ```
 
-Fuzz with seed corpus (faster coverage growth):
+**Split harnesses** (format-specific; better coverage of deep parsing logic):
 
 ```bash
-./fuzz/fuzz_gps_parser ../fuzz/corpus/
+./fuzz/fuzz_nmea -artifact_prefix=./crashes/ -dict=../fuzz/nmea_gpsd.dict ../fuzz/corpus_nmea/ -max_total_time=600
+./fuzz/fuzz_gpsd -artifact_prefix=./crashes/ -dict=../fuzz/nmea_gpsd.dict ../fuzz/corpus_gpsd/ -max_total_time=600
+./fuzz/fuzz_detect -artifact_prefix=./crashes/ ../fuzz/corpus/ -max_total_time=300
 ```
 
-Save crashes to a directory under build/ (recommended; crashes/ is gitignored):
+**RAKE finger/signal-processing harness** (constructor, set_delays/set_gains/set_pattern, work()):
 
 ```bash
-./fuzz/fuzz_gps_parser -artifact_prefix=./crashes/ ../fuzz/corpus/
+./fuzz/fuzz_rake_fingers -artifact_prefix=./crashes/ -max_total_time=600
 ```
+
+**Adaptive harness** (GPS speed updates + finger reconfig interleaved with work(); time-varying multipath):
+
+```bash
+./fuzz/fuzz_rake_adaptive -artifact_prefix=./crashes/ -max_total_time=600
+./fuzz/fuzz_rake_adaptive_concurrent -artifact_prefix=./crashes/ -max_total_time=300
+```
+
+The concurrent variant runs work() and set_* in parallel; build with TSan for data-race detection.
 
 Crash, leak, timeout, and slow-unit artifacts are listed in `.gitignore` and must not be committed.
 
