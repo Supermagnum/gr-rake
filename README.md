@@ -1,5 +1,12 @@
 # GNU Radio RAKE Receiver Module
 
+> [!IMPORTANT]
+> Experimental / amateur-radio research codebase: validate behaviour and suitability before deploying in safety- or mission-critical systems.
+
+GNU Radio 4.0 port: a GR4-compatible port is maintained on branch `gnuradio4` under directory `gnuradio4/`; it targets GNU Radio 4.0 RC2 or later with install prefix `/opt/gnuradio4-gcc` and does not alter the GR3 CMake/Python tree on other branches.
+
+License: GPL-3.0-or-later. Besides GNU Radio 4 core headers CMake packages (`find_package(gr-rake4)` / `pkg-config gnuradio4-gr-rake`), no extra runtime libraries are linked.
+
 This is a GNU Radio Out-of-Tree (OOT) module implementing a RAKE receiver with configurable number of fingers (maximum 5).
 
 ## Overview
