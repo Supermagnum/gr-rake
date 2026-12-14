@@ -154,13 +154,14 @@ endif(BUILD_FUZZ_TARGETS)
 # Install cmake search helper for this library
 ########################################################################
 
-install(FILES cmake/Modules/gnuradio-rake_receiverConfig.cmake DESTINATION ${GR_CMAKE_DIR})
-
 include(CMakePackageConfigHelpers)
 configure_package_config_file(
     ${PROJECT_SOURCE_DIR}/cmake/Modules/targetConfig.cmake.in
-    ${CMAKE_CURRENT_BINARY_DIR}/cmake/Modules/${target}Config.cmake
+    ${CMAKE_CURRENT_BINARY_DIR}/cmake/Modules/gnuradio-rake_receiverConfig.cmake
     INSTALL_DESTINATION ${GR_CMAKE_DIR})
+install(FILES
+    ${CMAKE_CURRENT_BINARY_DIR}/cmake/Modules/gnuradio-rake_receiverConfig.cmake
+    DESTINATION ${GR_CMAKE_DIR})
 
 install(FILES MANIFEST.yml
     RENAME MANIFEST-${VERSION_MAJOR}.${VERSION_API}.${VERSION_ABI}${VERSION_PATCH}.yml
